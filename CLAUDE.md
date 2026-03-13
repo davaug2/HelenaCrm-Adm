@@ -26,6 +26,26 @@ export DISCORD_TEAM="joao:123456789012345678,maria:987654321098765432"  # opcion
 
 ---
 
+## Configuração do Jira
+
+Para usar a skill `/jira`, configure as seguintes variáveis de ambiente:
+
+```bash
+export JIRA_BASE_URL="https://meutime.atlassian.net"
+export JIRA_USER_EMAIL="seu-email@empresa.com"
+export JIRA_API_TOKEN="seu-api-token-aqui"
+export JIRA_DEFAULT_PROJECT="PROJ"  # opcional
+```
+
+### Como obter o API Token
+
+1. Acesse [Atlassian API Tokens](https://id.atlassian.com/manage-profile/security/api-tokens)
+2. Clique em "Create API token"
+3. Dê um nome descritivo (ex: "Claude Code") e clique em "Create"
+4. Copie o token gerado e configure na variável `JIRA_API_TOKEN`
+
+---
+
 ## Configuração do SendGrid
 
 Para usar a skill `/send-email`, configure as seguintes variáveis de ambiente:
@@ -46,3 +66,4 @@ export SENDGRID_FROM_EMAIL="remetente@seudominio.com"  # opcional
 
 - `/send-email` — Envia um email via SendGrid
 - `/discord-dm` — Envia uma mensagem direta no Discord para um membro do time
+- `/jira` — Consulta, cria, atualiza issues e comentários no Jira
