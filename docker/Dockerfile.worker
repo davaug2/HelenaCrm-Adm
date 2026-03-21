@@ -1,0 +1,26 @@
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
+WORKDIR /app
+
+# Install yt-dlp and ffmpeg
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends python3 ffmpeg curl && \
+    curl -L https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp -o /usr/local/bin/yt-dlp && \
+    chmod a+rx /usr/local/bin/yt-dlp && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+
+COPY src/VideoDownloader.Core/VideoDownloader.Core.csproj VideoDownloader.Core/
+COPY src/VideoDownloader.Infrastructure/VideoDownloader.Infrastructure.csproj VideoDownloader.Infrastructure/
+COPY src/VideoDownloader.Worker/VideoDownloader.Worker.csproj VideoDownloader.Worker/
+RUN dotnet restore VideoDownloader.Worker/VideoDownloader.Worker.csproj
+
+COPY src/ .
+RUN dotnet publish VideoDownloader.Worker/VideoDownloader.Worker.csproj -c Release -o /app/publish --no-restore
+
+FROM base AS final
+WORKDIR /app
+COPY --from=build /app/publish .
+ENTRYPOINT ["dotnet", "VideoDownloader.Worker.dll"]
