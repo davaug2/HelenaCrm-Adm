@@ -37,7 +37,12 @@ builder.Services.AddSingleton<IAmazonS3>(_ =>
 // Services
 builder.Services.AddSingleton<IDownloadQueueService, RedisDownloadQueueService>();
 builder.Services.AddSingleton<IStorageService, S3StorageService>();
+
+// Video downloaders (order matters: specific first, generic fallback last)
+builder.Services.AddSingleton<IVideoDownloader, TikTokDownloader>();
+builder.Services.AddSingleton<IVideoDownloader, InstagramDownloader>();
 builder.Services.AddSingleton<IVideoDownloader, YtDlpDownloader>();
+builder.Services.AddSingleton<IVideoDownloaderResolver, VideoDownloaderResolver>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

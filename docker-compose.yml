@@ -32,6 +32,8 @@ services:
       - S3__Region=us-east-1
       - Download__TempDirectory=/tmp/video-downloads
       - Download__YtDlpPath=/usr/local/bin/yt-dlp
+      - Download__CookiesFile=${COOKIES_FILE:-}
+      - Download__InstagramSessionId=${INSTAGRAM_SESSION_ID:-}
     depends_on:
       - redis
       - localstack

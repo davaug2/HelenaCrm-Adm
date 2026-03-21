@@ -8,4 +8,6 @@ public class DownloadSettings
     public string YtDlpPath { get; set; } = "yt-dlp";
     public string OutputFormat { get; set; } = "mp4";
     public string Quality { get; set; } = "best";
+    public string? CookiesFile { get; set; }
+    public string? InstagramSessionId { get; set; }
 }

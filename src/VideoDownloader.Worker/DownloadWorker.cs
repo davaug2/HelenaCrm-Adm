@@ -8,20 +8,20 @@ using VideoDownloader.Infrastructure.Configuration;
 public class DownloadWorker : BackgroundService
 {
     private readonly IDownloadQueueService _queueService;
-    private readonly IVideoDownloader _downloader;
+    private readonly IVideoDownloaderResolver _downloaderResolver;
     private readonly IStorageService _storageService;
     private readonly DownloadSettings _downloadSettings;
     private readonly ILogger<DownloadWorker> _logger;
 
     public DownloadWorker(
         IDownloadQueueService queueService,
-        IVideoDownloader downloader,
+        IVideoDownloaderResolver downloaderResolver,
         IStorageService storageService,
         IOptions<DownloadSettings> downloadSettings,
         ILogger<DownloadWorker> logger)
     {
         _queueService = queueService;
-        _downloader = downloader;
+        _downloaderResolver = downloaderResolver;
         _storageService = storageService;
         _downloadSettings = downloadSettings.Value;
         _logger = logger;
@@ -71,8 +71,11 @@ public class DownloadWorker : BackgroundService
 
             _logger.LogInformation("Processing download {Id}: {Url}", request.Id, request.Url);
 
+            // Resolve the appropriate downloader for this URL
+            var downloader = _downloaderResolver.Resolve(request.Url);
+
             // Download video
-            var downloadResult = await _downloader.DownloadAsync(request.Url, tempPath, cancellationToken);
+            var downloadResult = await downloader.DownloadAsync(request.Url, tempPath, cancellationToken);
 
             if (!downloadResult.Success)
             {
